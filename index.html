@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расшифровка личности — Прайд</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Unbounded:wght@300;400;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #181818;
+  --red: #C0392B;
+  --red2: #e04434;
+  --gold: #c9a96e;
+  --text: #e8e0d5;
+  --text2: #9a9088;
+  --border: rgba(201,169,110,0.15);
+  --border2: rgba(201,169,110,0.35);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRAIN OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.6;
+}
+
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  min-height: 100vh;
+  animation: fadeUp 0.6s ease forwards;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════
+   SCREEN 0 — LANDING
+══════════════════════════════════════ */
+#screen-0 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  position: relative;
+  text-align: center;
+}
+
+.landing-bg {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(192,57,43,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse 60% 80% at 80% 80%, rgba(201,169,110,0.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: 6px 16px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px;
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 48px;
+}
+.badge-dot {
+  width: 5px; height: 5px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.4; transform:scale(0.7); }
+}
+
+.landing-eyebrow {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  color: var(--text2);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.landing-title {
+  font-size: clamp(32px, 6vw, 62px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  max-width: 780px;
+  margin: 0 auto 24px;
+}
+.landing-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+.landing-title strong {
+  font-weight: 600;
+  color: #fff;
+}
+
+.landing-sub {
+  font-size: clamp(17px, 2.5vw, 21px);
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--text2);
+  max-width: 560px;
+  margin: 0 auto 56px;
+  font-style: italic;
+}
+.landing-sub span { color: var(--text); font-style: normal; }
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--red);
+  color: #fff;
+  border: none;
+  padding: 18px 44px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.cta-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.08);
+  transform: translateX(-100%);
+  transition: transform 0.4s ease;
+}
+.cta-btn:hover::before { transform: translateX(0); }
+.cta-btn:hover { background: var(--red2); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(192,57,43,0.4); }
+.cta-btn svg { width:16px; height:16px; transition: transform 0.3s; }
+.cta-btn:hover svg { transform: translateX(4px); }
+
+.landing-footer {
+  margin-top: 56px;
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.stat {
+  text-align: center;
+}
+.stat-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--gold);
+  display: block;
+}
+.stat-label {
+  font-size: 13px;
+  color: var(--text2);
+  font-style: italic;
+}
+
+.divider {
+  width: 1px;
+  height: 40px;
+  background: var(--border2);
+  align-self: center;
+}
+
+/* ══════════════════════════════════════
+   SCREEN 1 & 2 — QUESTIONS
+══════════════════════════════════════ */
+#screen-1, #screen-2 {
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 24px 80px;
+  position: relative;
+}
+
+.q-header {
+  width: 100%;
+  max-width: 720px;
+  margin-bottom: 52px;
+}
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 36px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--text2);
+  text-transform: uppercase;
+}
+.step.active { color: var(--gold); }
+.step-num {
+  width: 28px; height: 28px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  transition: all 0.3s;
+}
+.step.active .step-num {
+  background: var(--gold);
+  color: #000;
+  border-color: var(--gold);
+}
+.step-line {
+  width: 60px;
+  height: 1px;
+  background: var(--border2);
+  margin: 0 12px;
+}
+
+.q-label {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.q-title {
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  max-width: 620px;
+}
+.q-title em { font-style: italic; color: var(--gold); }
+
+/* OPTIONS */
+.options-list {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 44px;
+}
+
+.option {
+  position: relative;
+  cursor: pointer;
+}
+.option input[type="radio"] {
+  position: absolute; opacity: 0; pointer-events: none;
+}
+.option-card {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 22px 26px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.option-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0;
+  background: var(--red);
+  transition: width 0.3s ease;
+}
+.option:hover .option-card {
+  border-color: var(--border2);
+  background: var(--bg3);
+}
+.option input:checked + .option-card {
+  border-color: var(--gold);
+  background: rgba(201,169,110,0.05);
+}
+.option input:checked + .option-card::before {
+  width: 3px;
+}
+
+.option-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--text2);
+  min-width: 24px;
+  padding-top: 3px;
+  transition: color 0.3s;
+  letter-spacing: 0.1em;
+}
+.option input:checked + .option-card .option-num {
+  color: var(--gold);
+}
+
+.option-text {
+  font-size: clamp(16px, 2vw, 18px);
+  font-weight: 300;
+  line-height: 1.75;
+  color: #c8bfb5;
+  transition: color 0.3s;
+}
+.option input:checked + .option-card .option-text {
+  color: var(--text);
+}
+
+.option-check {
+  margin-left: auto;
+  width: 20px; height: 20px;
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+  min-width: 20px;
+  margin-top: 2px;
+}
+.option input:checked + .option-card .option-check {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.option-check svg { display: none; }
+.option input:checked + .option-card .option-check svg { display: block; }
+
+/* NEXT BUTTON */
+.next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text);
+  padding: 16px 36px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.next-btn.enabled {
+  opacity: 1;
+  pointer-events: all;
+}
+.next-btn.enabled:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #000;
+  transform: translateY(-2px);
+}
+.next-btn.red-btn {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.next-btn.red-btn.enabled {
+  opacity: 1;
+  pointer-events: all;
+}
+.next-btn.red-btn.enabled:hover {
+  background: var(--red2);
+  border-color: var(--red2);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(192,57,43,0.35);
+}
+
+/* ══════════════════════════════════════
+   SCREEN 3 — RESULT
+══════════════════════════════════════ */
+#screen-3 {
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 24px 100px;
+}
+
+.result-wrap {
+  width: 100%;
+  max-width: 720px;
+}
+
+.result-header {
+  margin-bottom: 52px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-eyebrow {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.result-title {
+  font-size: clamp(26px, 5vw, 46px);
+  font-weight: 300;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+.result-title em { font-style: italic; color: var(--gold); }
+
+.result-intro {
+  font-size: 19px;
+  line-height: 1.75;
+  color: #c8bfb5;
+  font-style: italic;
+  max-width: 580px;
+}
+
+/* Blocks */
+.result-block {
+  margin-bottom: 36px;
+  padding: 32px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  position: relative;
+}
+.result-block::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--red);
+}
+
+.block-label {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  color: var(--text2);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.block-title {
+  font-size: 13px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+
+.strat-item {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+  align-items: flex-start;
+}
+.strat-icon {
+  font-size: 16px;
+  line-height: 1.6;
+  min-width: 22px;
+}
+.strat-text {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #c8bfb5;
+}
+.strat-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.feelings-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.feelings-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #c8bfb5;
+}
+.feelings-list li::before {
+  content: '▼';
+  font-size: 8px;
+  color: var(--red);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.develop-block {
+  background: rgba(201,169,110,0.04);
+  border-color: var(--border2);
+}
+.develop-block::before { background: var(--gold); }
+.develop-text {
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--text);
+  font-style: italic;
+}
+
+/* CTA Block */
+.result-cta {
+  margin-top: 52px;
+  padding: 48px 40px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.result-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 0%, rgba(192,57,43,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cta-label {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.cta-title {
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+.cta-title em { font-style: italic; color: var(--gold); }
+
+.cta-desc {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text2);
+  font-style: italic;
+  max-width: 480px;
+  margin: 0 auto 36px;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-main-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--red);
+  color: #fff;
+  border: none;
+  padding: 18px 48px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  position: relative;
+  z-index: 1;
+}
+.cta-main-btn:hover {
+  background: var(--red2);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(192,57,43,0.4);
+}
+
+.restart-link {
+  display: block;
+  margin-top: 20px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--text2);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.3s;
+  position: relative;
+  z-index: 1;
+}
+.restart-link:hover { color: var(--text); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .option-card { padding: 18px 16px; gap: 14px; }
+  .result-block { padding: 24px 20px; }
+  .result-cta { padding: 36px 20px; }
+  .landing-footer { gap: 20px; }
+  .divider { display: none; }
+  .step-line { width: 30px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SCREEN 0 — LANDING ══════════════ -->
+<section id="screen-0" class="screen active">
+  <div class="landing-bg"></div>
+
+  <p class="landing-eyebrow">Бесплатная диагностика</p>
+
+  <h1 class="landing-title">
+    Ответь на 2 вопроса —<br>
+    получи <em>полную расшифровку</em><br>
+    своей личности
+  </h1>
+
+  <p class="landing-sub">
+    Ты поймёшь, <span>что тормозит тебя прямо сейчас</span><br>
+    и почему ты до сих пор не на вершине<br>пищевой цепочки
+  </p>
+
+  <button class="cta-btn" onclick="goTo(1)">
+    Хочу узнать
+    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <div class="landing-footer">
+    <div class="stat">
+      <span class="stat-num">2</span>
+      <span class="stat-label">вопроса</span>
+    </div>
+    <div class="divider"></div>
+    <div class="stat">
+      <span class="stat-num">9</span>
+      <span class="stat-label">профилей личности</span>
+    </div>
+    <div class="divider"></div>
+    <div class="stat">
+      <span class="stat-num">3</span>
+      <span class="stat-label">минуты</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SCREEN 1 — Q1 ══════════════ -->
+<section id="screen-1" class="screen">
+  <div class="q-header">
+    <div class="step-indicator">
+      <div class="step active" id="step1">
+        <div class="step-num">1</div>
+        <span>Поведение</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step2">
+        <div class="step-num">2</div>
+        <span>Эмоции</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step3">
+        <div class="step-num">✓</div>
+        <span>Результат</span>
+      </div>
+    </div>
+
+    <p class="q-label">Вопрос 1 из 2</p>
+    <h2 class="q-title">Выбери формулировку, которая <em>наиболее полно характеризует тебя</em></h2>
+  </div>
+
+  <div class="options-list">
+    <label class="option">
+      <input type="radio" name="q1" value="A">
+      <div class="option-card">
+        <span class="option-num">01</span>
+        <p class="option-text">Я всегда считал себя довольно независимым и напористым человеком: я понимал, что жизнь идёт лучше, когда ты встречаешь её во всеоружии. Я ставлю свои цели, с головой окунаюсь в дела и хочу, чтобы всё получалось. Я не люблю сидеть на месте — я хочу достичь больших результатов и попасть в точку. Я не ищу конфронтаций, но не позволяю людям давить на меня. Чаще всего я знаю, чего хочу, и делаю это. Я обычно много работаю и ни перед чем не остановлюсь.</p>
+        <div class="option-check">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </label>
+
+    <label class="option">
+      <input type="radio" name="q1" value="B">
+      <div class="option-card">
+        <span class="option-num">02</span>
+        <p class="option-text">Я обычно был очень спокойным и привык всё делать самостоятельно. Обычно в обществе не привлекаю к себе внимание, и для меня совершенно нехарактерно самоутверждаться. Я не чувствую себя комфортно на лидирующих ролях и не люблю конкурировать с людьми, как это делают другие. Многие могут считать меня фантазёром — большинство моих эмоций рождается и живёт в моём воображении. Я могу быть абсолютно тихим и спокойным, не чувствуя необходимости постоянно оставаться активным.</p>
+        <div class="option-check">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </label>
+
+    <label class="option">
+      <input type="radio" name="q1" value="C">
+      <div class="option-card">
+        <span class="option-num">03</span>
+        <p class="option-text">Я всегда был чрезвычайно ответственным и преданным. Я чувствую себя ужасно, если не выполняю свои обязательства и всегда делаю то, что от меня ожидают. Я хочу, чтобы люди знали, что я здесь для них и сделаю для них всё, что в моих силах. Я часто приносил себя в жертву ради других независимо от того, знали они об этом или нет. Я часто не уделяю достаточно внимания самому себе — делаю то, что нужно делать, и позволяю себе отдохнуть только в оставшееся от нужных дел время.</p>
+        <div class="option-check">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </label>
+  </div>
+
+  <button class="next-btn" id="btn-q1" onclick="goTo(2)">
+    Ответить на следующий вопрос
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</section>
+
+<!-- ══════════════ SCREEN 2 — Q2 ══════════════ -->
+<section id="screen-2" class="screen">
+  <div class="q-header">
+    <div class="step-indicator">
+      <div class="step" id="step1b">
+        <div class="step-num" style="background:var(--gold);border-color:var(--gold);color:#000">✓</div>
+        <span style="color:var(--text2)">Поведение</span>
+      </div>
+      <div class="step-line" style="background:var(--gold);opacity:0.5"></div>
+      <div class="step active" id="step2b">
+        <div class="step-num">2</div>
+        <span>Эмоции</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step3b">
+        <div class="step-num">✓</div>
+        <span>Результат</span>
+      </div>
+    </div>
+
+    <p class="q-label">Вопрос 2 из 2</p>
+    <h2 class="q-title">Как ты можешь описать себя <em>на эмоциональном уровне?</em></h2>
+  </div>
+
+  <div class="options-list">
+    <label class="option">
+      <input type="radio" name="q2" value="X">
+      <div class="option-card">
+        <span class="option-num">01</span>
+        <p class="option-text">Я человек, у которого всегда позитивный взгляд на жизнь и который верит, что всё изменится к лучшему. Я всегда найду то, к чему приложить усилия и чем себя занять. Мне нравится быть окружённым людьми и делать их счастливыми. Мне нравится делить с ними хорошее настроение. (Я не всегда чувствую себя великолепно, но предпочитаю никому этого не показывать.) Хотя случалось и так, что, оставаясь позитивно настроенным, я на самом деле откладывал в долгий ящик решение своих личных проблем.</p>
+        <div class="option-check">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </label>
+
+    <label class="option">
+      <input type="radio" name="q2" value="Y">
+      <div class="option-card">
+        <span class="option-num">02</span>
+        <p class="option-text">Я человек, который чересчур эмоционален по поводу того, что происходит вокруг меня — большинство людей могут сказать, что я чем-то расстроен. Я бываю осторожным с людьми, но я более чувствителен, чем хотел бы. Я хочу быть уверенным в том, с кем я заодно и на кого я могу положиться, в то время как для большинства людей вокруг меня совершенно понятно, каковы их взаимоотношения со мной. Когда я расстроен чем-либо, мне хочется, чтобы другие реагировали и переживали так же, как и я. Я знаю правила, но не хочу, чтобы меня учили, как и что делать. Я хочу сам всё решать.</p>
+        <div class="option-check">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </label>
+
+    <label class="option">
+      <input type="radio" name="q2" value="Z">
+      <div class="option-card">
+        <span class="option-num">03</span>
+        <p class="option-text">Обычно я сильно себя контролирую и действую логично — мне несвойственно поддаваться чувствам. Я эффективен — даже перфекционист — и предпочитаю работать сам по себе. Когда возникают проблемы или межличностные конфликты, я предпочитаю решать их без эмоций. Некоторые считают меня слишком холодным и отстранённым, тогда как я просто не желаю, чтобы мои эмоциональные реакции влияли на решение важных для меня вопросов. Обычно я не допускаю, чтобы другие видели мою реакцию.</p>
+        <div class="option-check">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </label>
+  </div>
+
+  <button class="next-btn red-btn" id="btn-q2" onclick="showResult()">
+    Получить результат
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</section>
+
+<!-- ══════════════ SCREEN 3 — RESULT ══════════════ -->
+<section id="screen-3" class="screen">
+  <div class="result-wrap" id="result-content">
+    <!-- injected by JS -->
+  </div>
+</section>
+
+
+<style>
+.life-block-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--text2);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.life-block-sub {
+  font-size: 13px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 300;
+  color: var(--text);
+  margin-bottom: 20px;
+  letter-spacing: 0.03em;
+}
+.life-item {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+.life-sphere {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-transform: uppercase;
+  min-width: 78px;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+.life-text { font-size: 17px; line-height: 1.65; color: #c8bfb5; }
+
+.ripple-label {
+  font-size: 13px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: var(--red);
+  text-align: center;
+  margin: 4px 0 32px;
+}
+
+.wheel-wrap { margin: 24px auto 0; max-width: 320px; }
+.wheel-wrap svg { width: 100%; height: auto; }
+
+.truth-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid rgba(192,57,43,0.5);
+  color: var(--red);
+  padding: 16px 20px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin: 20px 0 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.truth-btn:hover { background: rgba(192,57,43,0.06); border-color: var(--red); }
+.truth-arrow { margin-left: auto; transition: transform 0.3s; font-size: 13px; }
+.truth-btn.open .truth-arrow { transform: rotate(180deg); }
+
+.truth-content { display: none; padding: 24px 0 4px; border-top: 1px solid rgba(192,57,43,0.2); margin-top: 16px; }
+.truth-content.visible { display: block; }
+.truth-item { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start; }
+.truth-dot { width: 5px; height: 5px; background: var(--red); border-radius: 50%; margin-top: 9px; flex-shrink: 0; }
+.truth-text { font-size: 17px; line-height: 1.7; color: #c8bfb5; }
+
+.transform-label {
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--text);
+  font-style: italic;
+  text-align: center;
+  margin-bottom: 28px;
+  padding: 0 8px;
+}
+.transform-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.transform-table th {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  text-align: left;
+}
+.transform-table th:first-child { color: var(--text2); background: rgba(255,255,255,0.03); }
+.transform-table th:last-child { color: var(--gold); background: rgba(201,169,110,0.06); }
+.transform-table td {
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #c8bfb5;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+  width: 50%;
+}
+.transform-table td:first-child { background: rgba(255,255,255,0.02); }
+.transform-table td:last-child { background: rgba(201,169,110,0.03); color: var(--text); }
+.sphere-tag {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 7px;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 4px;
+  opacity: 0.7;
+}
+</style>
+
+<script>
+const RESULTS = {
+  'AX': {
+    title: 'Амбициозный оптимист, который не может добежать',
+    intro: 'Ты знаешь, чего хочешь — и идёшь к этому с энергией. Но внутри тебя работает механизм, который снова и снова уводит тебя в сторону до того, как ты добегаешь: новая идея, новый импульс — и старое остаётся незакрытым.',
+    strategies: [
+      { name: 'Постоянное желание большего', text: 'Постоянное ощущение неудовлетворённости от того, что имеешь; поиск дополнительного признания или награды; постоянный поиск нового «развлечения».' },
+      { name: 'Незавершённые проекты', text: 'Склонность начинать новые проекты до того, как будут закончены уже начатые; невозможность сосредоточиться на текущей работе.' },
+      { name: 'Гиперактивность и импульсивность', text: 'Склонность действовать прежде, чем подумал; нетерпеливость; доминирование в разговорах; нерасположенность слушать других.' },
+      { name: 'Избегание неприятностей', text: 'Желание закрыть глаза на проблему, ожидая, что всё само разрешится; неспособность иметь дело с неприятными людьми или задачами.' },
+      { name: 'Потакание прихотям без учёта последствий', text: 'Импульсивные решения ради сиюминутного удовольствия, без оглядки на последствия.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'Ты берёшься за три новых проекта, пока предыдущий ещё не закончен — и в итоге ни один не доведён до результата.' },
+      { sphere: 'Деньги', text: 'Покупаешь то, что хочется прямо сейчас, а потом удивляешься, куда делась зарплата за неделю до конца месяца.' },
+      { sphere: 'Отношения', text: 'В отношениях тебе быстро становится скучно — партнёр хороший, но что-то всё время кажется: а вдруг там лучше.' },
+      { sphere: 'Здоровье', text: 'Ты начинаешь новый режим с полным энтузиазмом, неделю держишься — и потом забрасываешь до следующего понедельника.' },
+      { sphere: 'Друзья', text: 'В компании ты яркий и притягиваешь людей. Но когда кто-то пытается сблизиться по-настоящему — ты уже переключился на что-то новое. Глубина требует остановки, а остановка для тебя невыносима.' }
+    ],
+    feelings: [
+      'Страх ограничений, зависимости, несвободы',
+      'Нарциссизм (Эго)',
+      'Несфокусированность, недисциплинированность',
+      'Страх негатива и избегание неприятных эмоций'
+    ],
+    feelingsTruth: [
+      { text: 'Ты не можешь остановиться — потому что в тишине начинаешь слышать тревогу. Движение — это способ от неё убежать.' },
+      { text: 'Ты очень хочешь, чтобы тебя заметили и оценили — но не признаёшься в этом даже себе. Независимость — это образ, а не реальность.' },
+      { text: 'Ты чувствуешь себя особенным — и боишься, что если остановишься и по-настоящему проверишь себя, окажется, что это не так.' },
+      { text: 'Тебе страшно, что если ты дашь людям приблизиться — они увидят что-то, чего ты сам в себе не принимаешь.' }
+    ],
+    wheelScores: [8, 3, 4, 6, 3, 5],
+    develop: {
+      release: ['Постоянную гонку за новым — она не насыщает, а только усиливает пустоту внутри', 'Импульсивность в решениях, которая разрушает то, что ты сам строишь'],
+      build: ['Способность доводить начатое до конца — это и есть настоящая сила', 'Присутствие рядом с людьми, которые важны — без телефона, без мыслей о следующем шаге'],
+      nurture: ['Внутреннюю тишину, в которой не страшно находиться', 'Глубину — в работе, в отношениях, в себе']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'Ты снова объясняешь себе, почему этот проект «не зашёл» — хотя сам его и бросил на половине, потому что появилась новая идея. Так уже пятый раз за год.', after: 'Ты заканчиваешь то, что начал. И видишь результат своими руками. Люди начинают воспринимать тебя как человека, на которого можно положиться.' },
+      { sphere: 'Деньги', before: 'Карта снова в минусе в середине месяца. Ты не помнишь, на что потратил. Просто хотелось — и ты взял. Опять.', after: 'Ты принимаешь финансовые решения спокойно. Без импульса. И впервые за долгое время у тебя есть подушка — ты сам её создал.' },
+      { sphere: 'Отношения', before: 'Партнёр говорит «ты снова где-то не здесь» — и ты не можешь возразить, потому что это правда. Ты рядом физически, но мыслями уже в следующем.', after: 'Ты впервые по-настоящему присутствуешь рядом. Не думаешь о следующем шаге. Просто здесь — и это оказывается лучше всего, что ты искал.' },
+      { sphere: 'Здоровье', before: 'Ещё один заброшенный абонемент. Ещё одна диета, которая продержалась восемь дней. Ты снова обещаешь себе «с понедельника» — и сам уже не веришь.', after: 'У тебя есть ритм, который работает. Не потому что ты себя заставляешь. Потому что ты наконец понял, зачем это тебе.' }
+    ]
+  },
+
+  'AY': {
+    title: 'Лидер, которому мешают собственные реакции',
+    intro: 'Ты привык идти вперёд и брать своё. Но твои эмоциональные реакции регулярно становятся твоим же противником — и разрушают то, что ты строишь.',
+    strategies: [
+      { name: 'Быть всегда правым', text: 'Высокомерие и нежелание услышать обратную связь; выражение гнева; агрессивное продвижение своих идей в ущерб отношениям.' },
+      { name: 'Необходимость быть боссом', text: 'Сильная потребность быть у руля во что бы то ни стало, или хотя бы чувствовать, что находишься у власти.' },
+      { name: 'Запугивание', text: 'Вербальное давление на коллег и сотрудников, провокации — порой в попытке помочь или «проверить на прочность».' },
+      { name: 'Нетерпеливость и импульсивность', text: 'Нежелание отложить действие или решение; ожидание, что другие будут действовать с той же скоростью, что и ты.' },
+      { name: 'Неконтролируемые эмоции', text: 'Потеря контроля; склонность выплёскивать злость не на обидчика, а на того, кто попал под горячую руку позже.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'Команда делает всё правильно — но не так, как ты бы сделал. И ты снова переделываешь сам, злясь, что «проще сделать самому».' },
+      { sphere: 'Деньги', text: 'Ты принял финансовое решение на эмоциях — и только потом понял, что продавил там, где надо было услышать.' },
+      { sphere: 'Отношения', text: 'Партнёр замолкает в разговоре. Не потому что согласен — а потому что устал спорить с тем, кто всегда прав.' },
+      { sphere: 'Друзья', text: 'Друзья зовут реже. Говорят, что с тобой сложно — слишком давишь, слишком категоричен.' },
+      { sphere: 'Здоровье', text: 'Ты работаешь на износ, потому что не можешь доверить другим — и тело уже даёт сигналы, которые ты игнорируешь.' }
+    ],
+    feelings: [
+      'Страх стать ненужным, слабым, нелюбимым',
+      'Страх предательства',
+      'Чрезмерный контроль',
+      'Агрессия',
+      'Нечувствительность к себе и другим людям'
+    ],
+    feelingsTruth: [
+      { text: 'За твоей силой и контролем — страх. Страх, что если ты отпустишь хоть немного, всё развалится. И ты останешься один.' },
+      { text: 'Ты ждёшь предательства. Поэтому атакуешь первым — это безопаснее, чем быть уязвимым.' },
+      { text: 'Твоя злость — это не про других людей. Это про то, что тебе очень нужна близость, но ты не умеешь её принимать без контроля.' },
+      { text: 'Ты настолько привык быть сильным, что совсем разучился чувствовать — в том числе себя.' }
+    ],
+    wheelScores: [7, 5, 3, 5, 2, 4],
+    develop: {
+      release: ['Потребность всегда быть правым — она стоит тебе людей, которые рядом', 'Страх выглядеть слабым, когда ты не контролируешь — именно это делает тебя по-настоящему сильным'],
+      build: ['Умение слышать других, не воспринимая это как угрозу своему авторитету', 'Способность останавливаться до срыва — и говорить о том, что происходит внутри'],
+      nurture: ['Доверие — к людям рядом, к их намерениям, к тому, что тебя не бросят если ты уязвим', 'Близость без доспехов — это и есть то, чего ты на самом деле хочешь']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'Ты уходишь с совещания — и замечаешь, как люди выдыхают. Никто не возражает тебе в лицо. Но ты видишь: они просто боятся. И это не уважение.', after: 'Люди спорят с тобой. Приносят честную обратную связь. Приходят с проблемами до того, как они стали катастрофой. Ты стал тем, за кем идут — а не от кого бегут.' },
+      { sphere: 'Отношения', before: 'Партнёр давно перестал говорить, что думает. Не потому что всё хорошо. Просто устал. Вы живёте рядом — но уже давно не вместе.', after: 'Первый разговор без доспехов. Ты сказал что-то настоящее — и не умер. И оказалось, что именно этого и ждали всё это время.' },
+      { sphere: 'Друзья', before: 'Ты звонишь — и понимаешь, что не знаешь, чем живут эти люди. Они как-то незаметно стали далёкими. Ты даже не заметил, когда.', after: 'Есть люди, с которыми можно быть собой — не лидером, не боссом, просто собой. И это оказывается лучше любой победы.' },
+      { sphere: 'Здоровье', before: 'Тело уже давно говорит стоп. Ты продолжаешь. Потому что остановиться — значит потерять контроль. А это невозможно.', after: 'Ты умеешь останавливаться. Не потому что слабый — потому что наконец понял, что это и есть настоящая сила.' }
+    ]
+  },
+
+  'AZ': {
+    title: 'Достигатор, которому мешает собственная маска',
+    intro: 'Ты умеешь добиваться результата — и умеешь хорошо выглядеть. Но за этой маской скрывается страх, который не даёт тебе быть настоящим — ни для других, ни для себя.',
+    strategies: [
+      { name: 'Стремление к признанию', text: 'Навязчивое привлечение внимания к своим достижениям и к своей важности.' },
+      { name: 'Синдром Индивидуального Вклада', text: 'Люди рассматриваются как помеха; неспособность заботиться о подчинённых, потому что предпочитаешь лидировать своим примером.' },
+      { name: 'Подкрутка фактов', text: 'Склонность выглядеть как можно лучше, скрывая менее привлекательные факты — что вызывает недоверие.' },
+      { name: 'Браться за слишком многое', text: 'Желание быть везде и приносить ценность приводит к тому, что берёшься за слишком много проектов.' },
+      { name: 'Наигранность', text: 'Неадекватные реакции на обстоятельства; чрезмерная угодливость и демонстративность.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'На совещании ты немного приукрасил результаты. Всего чуть-чуть — но сам знаешь, что это не совсем правда.' },
+      { sphere: 'Деньги', text: 'Ты покупаешь вещи, которые показывают успех — даже когда внутри понимаешь, что это не то, что тебе реально нужно.' },
+      { sphere: 'Отношения', text: 'Даже в близких отношениях ты не можешь расслабиться — боишься быть уязвимым, боишься что не примут. Партнёр видит образ, а не тебя настоящего.' },
+      { sphere: 'Друзья', text: 'Дружба держится на достижениях. Когда тебе плохо — ты исчезаешь, потому что не умеешь быть в слабости рядом с людьми.' },
+      { sphere: 'Хобби', text: 'Даже хобби стало ещё одним поводом показать результат. Просто получать удовольствие — уже не умеешь.' }
+    ],
+    feelings: [
+      'Страх утратить способность к достижениям, стать никчёмным',
+      'Страх, что кто-то увидит внутреннюю «недостойность»',
+      'Нетерпимость и невнимательность к людям',
+      'Эмоциональная холодность, подавление чувств',
+      'Хвастливость, самовлюблённость'
+    ],
+    feelingsTruth: [
+      { text: 'Твои достижения — это попытка доказать себе, что ты достаточно хорош. Только доказательства никогда не хватает надолго.' },
+      { text: 'Ты боишься, что если люди увидят тебя настоящего — не того, кто достигает, а просто тебя — им не понравится.' },
+      { text: 'Ты очень одинок внутри. Потому что близость требует настоящести, а ты давно забыл, каково это — быть настоящим.' },
+      { text: 'Ты не разрешаешь себе отдыхать без чувства вины. Потому что ценность — только в результате. А просто быть — недостаточно.' }
+    ],
+    wheelScores: [8, 5, 3, 4, 2, 5],
+    develop: {
+      release: ['Маску успеха, которую ты носишь даже дома — она тяжёлая, и ты это знаешь', 'Потребность постоянно доказывать свою ценность — ты уже достаточно хорош без достижений'],
+      build: ['Умение останавливаться и просто быть — без результата, без оценки, без зрителей', 'Настоящий контакт с людьми: не через достижения, а через честность о том, что происходит внутри'],
+      nurture: ['Внутреннее ощущение, что тебя любят за то, кто ты есть — не за то, что ты делаешь', 'Право на слабость, усталость и несовершенство — это тоже ты']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'Ты выходишь с очередной успешной презентации — и внутри пусто. Снова. Ты уже не помнишь, когда последний раз что-то делал потому что хотел, а не потому что надо было выглядеть.', after: 'Ты делаешь то, что реально важно — и это видно без презентаций. Тебя ценят не за образ, а за то, что ты есть на самом деле.' },
+      { sphere: 'Отношения', before: 'Партнёр смотрит на тебя и говорит: «я не знаю, что ты чувствуешь». А ты и сам не знаешь. Ты так давно в роли, что потерял себя за ней.', after: 'Ты говоришь что-то настоящее — впервые за очень долгое время. И оказывается, что именно это делает тебя близким.' },
+      { sphere: 'Друзья', before: 'Когда тебе плохо — ты исчезаешь. Потому что нельзя, чтобы видели. Нельзя, чтобы знали. И ты остаёшься один со своим — всегда.', after: 'Есть человек, которому ты позвонил когда было плохо. И он пришёл. И ты понял — тебя любят не за достижения.' },
+      { sphere: 'Здоровье', before: 'Ты не умеешь отдыхать. Каждая пауза вызывает тревогу: я теряю время, я отстаю, я недостаточно. Ты загнан — и сам загоняешь.', after: 'Ты останавливаешься — и не чувствуешь за это вины. Впервые тело расслаблено не потому что ты устал до предела, а потому что ты позволил.' }
+    ]
+  },
+
+  'BX': {
+    title: 'Тихий наблюдатель с заблокированным потенциалом',
+    intro: 'Ты спокойный, позитивный и умеешь держаться. Но эта спокойность — не всегда сила. Иногда это просто удобная форма избегания того, что тебя пугает.',
+    strategies: [
+      { name: 'Сдерживание себя', text: 'Нежелание выражать себя полностью из-за сомнений в себе или страха выглядеть высокомерным.' },
+      { name: 'Избегание конфликта', text: 'Тенденция оставлять конфликт или назревающий потенциальный конфликт неозвученным.' },
+      { name: 'Пассивная агрессивность', text: 'Получение желаемого через бездействие; выражение дискомфорта через сарказм или «юмор».' },
+      { name: 'Туманность по отношению к договорённостям', text: 'Удобное «забывание» неприятных деталей; непрямые ответы при высказывании чего-то неприятного.' },
+      { name: 'Подавление эмоций', text: 'Позволение неразрешённым конфликтам накапливаться до достижения вулканического эффекта.' },
+      { name: 'Уход от проблем', text: 'Желание убежать от сложного в переедание, сериалы, телефон или излишнюю сонливость.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'Тебя снова не услышали на встрече. Ты промолчал — и потом часами прокручивал, что надо было сказать.' },
+      { sphere: 'Отношения', text: 'Партнёр делает что-то, что тебя раздражает уже месяц. Ты не говоришь — улыбаешься. И закипаешь внутри.' },
+      { sphere: 'Деньги', text: 'Ты согласился на условия хуже, чем хотел — потому что было неловко настаивать.' },
+      { sphere: 'Друзья', text: 'Ты снова пошёл туда, куда не хотел — потому что не смог сказать нет.' },
+      { sphere: 'Здоровье', text: 'Когда становится тяжело — ты заедаешь это или залипаешь в телефон. Не потому что хочешь, а потому что так проще, чем чувствовать.' }
+    ],
+    feelings: [
+      'Страх быть нелюбимым, негармоничным, противоречивым',
+      'Сомнение в себе, нестабильная самооценка',
+      'Невозможность понять свои желания',
+      'Подавленная агрессия, гнев, злость'
+    ],
+    feelingsTruth: [
+      { text: 'Ты так боишься разрушить мир вокруг себя, что давно перестал в нём по-настоящему существовать.' },
+      { text: 'Ты не знаешь, чего хочешь — потому что давно привык хотеть то, что удобно другим. Собственные желания стали казаться лишними.' },
+      { text: 'Внутри накопилось очень много злости. Ты её не признаёшь — но она есть. И она выходит косвенно, в самый неожиданный момент.' },
+      { text: 'Ты устал быть удобным. Но не знаешь, как быть другим — и это пугает больше, чем продолжать.' }
+    ],
+    wheelScores: [4, 3, 5, 3, 5, 4],
+    develop: {
+      release: ['Привычку молчать там, где надо говорить — она не сохраняет мир, она разрушает тебя', 'Иллюзию, что если промолчишь — всё само рассосётся. Не рассасывается. Накапливается.'],
+      build: ['Умение говорить о том, что не нравится — прямо, без сарказма и хлопанья дверью', 'Контакт с собственными желаниями: что хочу я? Не что удобно — а что хочу?'],
+      nurture: ['Право занимать место и высказываться — не потому что ты лучше других, а потому что ты тоже есть', 'Внутреннюю опору, которая не зависит от того, одобряют тебя или нет']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'Ты уходишь с совещания и злишься на себя. Снова промолчал. Снова кто-то другой сказал то, что ты думал — и получил за это признание. А ты сидел и кивал.', after: 'Ты сказал что думаешь. Не идеально, не вовремя — но сказал. И оказалось, что тебя услышали. И это изменило исход.' },
+      { sphere: 'Отношения', before: 'Вы живёте вместе, но партнёр не знает, что тебя раздражает уже полгода. Ты улыбаешься и копишь. Потом взрываешься по мелочи. Потом извиняешься. И по кругу.', after: 'Ты говоришь о том, что чувствуешь — до того, как накопилось. Партнёр говорит: я наконец чувствую, что ты рядом.' },
+      { sphere: 'Друзья', before: 'Ты снова провёл вечер там, где не хотел. Снова улыбался и внутренне считал минуты. Ты уже не помнишь, когда последний раз делал что-то потому что сам этого хотел.', after: 'Ты отказал — и ничего не рухнуло. Люди оказались готовы принять твоё «нет». А у тебя появился вечер для себя.' },
+      { sphere: 'Здоровье', before: 'К вечеру ты залипаешь в телефон на два часа. Не потому что интересно — просто чтобы не думать. Это уже не отдых. Это побег от самого себя.', after: 'Ты умеешь остановиться и спросить себя: что я сейчас чувствую? И услышать ответ. И сделать что-то с этим — вместо того чтобы убежать.' }
+    ]
+  },
+
+  'BY': {
+    title: 'Индивидуалист, которому нужна своя сцена',
+    intro: 'Ты стремишься ощутить себя уникальным и особенным — и это стремление настолько захватывает тебя, что начинает вытеснять реальность. В погоне за собственной уникальностью ты создаёшь препятствия там, где их нет.',
+    strategies: [
+      { name: 'Желание быть особенным', text: 'Желание, чтобы тебя считали уникальным, заставляет идти своим путём независимо от того, эффективно это или нет.' },
+      { name: 'Противодействие ради противодействия', text: 'Злость на то, что ты не ощущаешь себя «особенным», приводит к восстанию против авторитетов без настоящей причины.' },
+      { name: 'Стремление доказать свою правоту', text: 'Настаиваешь на своём; защищаешь позицию; выражаешь враждебность в отношении точки зрения других.' },
+      { name: 'Драма', text: 'Чрезмерное выражение эмоций; проблемы выставляются гораздо драматичнее, чем есть на самом деле.' },
+      { name: 'Зависть', text: 'Враждебность к достижениям других людей; ощущение, что тебя не оценивают за твои особые качества.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'Ты снова не согласился с командой — не потому что реально не прав, а потому что не твоя идея.' },
+      { sphere: 'Деньги', text: 'Ты выбрал сложный путь там, где был простой — потому что простой казался слишком обычным.' },
+      { sphere: 'Отношения', text: 'Ты хочешь глубоких и длительных отношений. Но как только кто-то подходит слишком близко — ты отстраняешься. Эти переключения между «ближе» и «дальше» происходят неожиданно и резко, и люди постепенно уходят.' },
+      { sphere: 'Друзья', text: 'Ты завидуешь успеху друга. Не признаёшься — но внутри обесцениваешь: «ну ему просто повезло».' },
+      { sphere: 'Хобби', text: 'Ты бросаешь занятие как только оно перестаёт тебя выделять — когда оно становится доступным для всех, интерес пропадает.' }
+    ],
+    feelings: [
+      'Страх стать обычным, «как все»',
+      'Страх быть отвергнутым близкими',
+      'Нестабильная самооценка (Эго)',
+      'Сильное чувство вины'
+    ],
+    feelingsTruth: [
+      { text: 'Ты очень боишься оказаться обычным. Настолько, что создаёшь конфликты и сложности просто чтобы не слиться с фоном.' },
+      { text: 'Под драмой и особенностью — огромная жажда быть по-настоящему увиденным и принятым. Но именно твоё поведение этому мешает.' },
+      { text: 'Ты завидуешь — и ненавидишь себя за это. Эта вина потом выходит злостью наружу.' },
+      { text: 'Ты боишься, что если снимешь маску особенного — окажется, что тебя не за что любить.' }
+    ],
+    wheelScores: [5, 3, 3, 4, 3, 4],
+    develop: {
+      release: ['Потребность постоянно отличаться — она изолирует тебя от людей, которые могли бы быть рядом', 'Драму как способ получить внимание — есть способы быть замеченным, не разрушая то, что строишь'],
+      build: ['Умение находить ценность в себе без сравнения с другими и без зрителей', 'Способность поддерживать чужой успех искренне — это признак внутренней силы, не слабости'],
+      nurture: ['Устойчивость к обычным моментам жизни — в них тоже есть ты, и ты в них тоже достоин любви', 'Близость, основанную на честности, а не на перформансе']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'Ты заблокировал чужую идею — просто потому что не твоя. Проект встал. Коллеги устали. А ты потом не можешь объяснить себе, зачем это делал.', after: 'Ты поддержал идею, которая не твоя — и проект выстрелил. Ты часть этого. И это оказалось лучше, чем быть правым в одиночку.' },
+      { sphere: 'Отношения', before: 'Партнёр говорит: «я не знаю, как с тобой — никогда не знаю, что взорвётся». Он устал ходить по минному полю. И ты чувствуешь, что теряешь его — но не знаешь как остановить.', after: 'Ты поймал себя до эскалации. Остановился. Поговорил — нормально, без драмы. И это был лучший вечер за долгое время.' },
+      { sphere: 'Друзья', before: 'Ты обесценил успех друга — и тут же почувствовал себя ещё хуже. Потому что знаешь, что это нечестно. И что с каждым разом становится всё сложнее радоваться за кого-то.', after: 'Ты искренне порадовался за человека — и почувствовал, как что-то отпустило. Оказывается, чужой успех не делает тебя меньше.' },
+      { sphere: 'Хобби', before: 'Ты снова бросил — как только это стало доступно всем. Теперь ищешь следующее. Так уже в пятый раз. Ты и сам не помнишь, что тебе на самом деле нравится.', after: 'Ты занимаешься чем-то просто потому что тебе это нравится. Не ради образа. Не ради уникальности. Просто нравится — и этого достаточно.' }
+    ]
+  },
+
+  'BZ': {
+    title: 'Интеллектуал, застрявший в собственной голове',
+    intro: 'Ты видишь глубже, чем другие — и это правда. Но твой интеллект стал твоей крепостью: защищает тебя от мира, но заодно отрезает от результатов.',
+    strategies: [
+      { name: 'Слишком много мыслей, слишком мало дела', text: 'Предпочтение отдаётся анализу, а не действию — и это прямо влияет на достижение результата.' },
+      { name: 'Отсутствие живых взаимоотношений', text: 'Игнорирование необходимости контакта с другими людьми; нежелание выстраивать социальные связи.' },
+      { name: 'Незамечание своего влияния', text: 'Постоянный фокус внутрь себя приводит к тому, что не замечаешь, как твои действия (или бездействие) влияют на других.' },
+      { name: 'Демонстрация интеллекта', text: 'Выставление напоказ своего интеллекта; слишком много внимания деталям; синдром «я всё знаю».' },
+      { name: 'Нежелание делиться', text: 'Отсутствие коммуникации с другими людьми — по небрежности или потому что не хочется делиться.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'Ты снова всё проанализировал — и снова ничего не сделал. Дедлайн прошёл, идея осталась в голове.' },
+      { sphere: 'Отношения', text: 'Ты хочешь строить близкие отношения, но при этом отстранён и замкнут. Партнёр не знает, что ты чувствуешь — ты анализируешь вместо того, чтобы быть рядом.' },
+      { sphere: 'Друзья', text: 'Последний раз ты первым написал кому-то — уже не помнишь когда. Люди перестали звонить.' },
+      { sphere: 'Деньги', text: 'Ты уже полгода изучаешь вопрос — но так и не начал. Потому что «надо ещё разобраться».' },
+      { sphere: 'Хобби', text: 'Ты читаешь про хобби больше, чем им занимаешься. Теория уже есть — практики нет.' }
+    ],
+    feelings: [
+      'Страх «вторжения» других людей',
+      'Интеллектуальное высокомерие, страх утратить свои знания',
+      'Отсутствие упорства в достижении своих целей'
+    ],
+    feelingsTruth: [
+      { text: 'Ты прячешься в голове — потому что там безопасно. Там нет разочарований, нет реальных провалов, нет людей, которые могут обидеть.' },
+      { text: 'Ты боишься попробовать и не получить результат. Пока анализируешь — всё ещё возможно. Как только начнёшь — появится реальность.' },
+      { text: 'Тебе одиноко. Но контакт с людьми требует уязвимости — а это страшнее, чем одиночество.' },
+      { text: 'Ты смотришь сверху вниз на тех, кто «просто делает» — но в глубине завидуешь их результатам.' }
+    ],
+    wheelScores: [3, 5, 3, 6, 2, 6],
+    develop: {
+      release: ['Ожидание идеального момента для действия — его не будет. Есть только этот момент.', 'Иллюзию, что понять — значит уже сделать. Это не так. Между этим — пропасть.'],
+      build: ['Мышцу действия: начать что-то несовершенное — и увидеть, что мир не рухнул', 'Живой контакт с людьми: не через анализ их мотивов, а через простое присутствие рядом'],
+      nurture: ['Терпимость к неопределённости — действовать, не зная всех ответов, это и есть жизнь', 'Радость от процесса, а не только от результата, который ты уже всё равно не доводишь до конца']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'У тебя в голове блестящая идея. Она там уже восемь месяцев. Ты её анализируешь, улучшаешь, прорабатываешь — и не делаешь. А кто-то другой, менее умный, уже сделал что-то похожее и получил результат.', after: 'Ты выпустил несовершенное — и это принесло реальную обратную связь, реальных людей и реальное движение. Больше, чем год анализа.' },
+      { sphere: 'Отношения', before: 'Партнёр говорит: «я не понимаю, что происходит у тебя внутри». И это правда — ты и сам не говоришь. Ты анализируешь отношения вместо того, чтобы в них быть.', after: 'Ты сказал что-то настоящее — не вывод из анализа, а то, что просто чувствовал в эту секунду. И это оказалось важнее всего.' },
+      { sphere: 'Друзья', before: 'Люди звонят всё реже. Ты этого не замечаешь — ты в своих мыслях. А когда замечаешь — уже неловко первым выходить на связь после такого перерыва.', after: 'Ты написал первым — просто так. Без повода. И оказалось, что тебя ждали. Что связь не исчезла, просто ждала.' },
+      { sphere: 'Деньги', before: 'Ты изучаешь этот вопрос уже год. Читаешь, сравниваешь, анализируешь. Пока ты изучаешь — инфляция работает. Возможность ждать не будет.', after: 'Ты принял решение с неполными данными. Это было некомфортно — и правильно. Именно так и делаются все важные шаги.' }
+    ]
+  },
+
+  'CX': {
+    title: 'Опора для всех — кроме себя',
+    intro: 'Ты умеешь отдавать — и делаешь это искренне. Но за этой щедростью прячется человек, который давно не знает, чего хочет для себя.',
+    strategies: [
+      { name: 'Всегда роль помощника', text: 'Нежелание лидировать в открытую; предпочтение лидировать из-за кулис, советуя или манипулируя.' },
+      { name: 'Тревога по поводу других', text: 'Фокус внимания обращён на потребности и желания других людей, а не на твои собственные.' },
+      { name: 'Необходимость нравиться', text: 'Послушание, самопожертвование или неискренность, вызванные тем, что тебе необходимо нравиться людям.' },
+      { name: 'Нарушение границ', text: 'Желание «помочь» приводит к тому, что ты включаешься в дела другого человека, не будучи приглашённым.' },
+      { name: 'Выбор любимчиков', text: 'Некоторые люди заслуживают больше внимания — и с остальными ты бываешь резким, сам не замечая.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'Ты снова взял чужую задачу — потому что неловко было отказать. Своя при этом висит.' },
+      { sphere: 'Отношения', text: 'Ты делаешь всё для партнёра — и злишься, что он не замечает. Но ты никогда не говоришь, что тебе нужно.' },
+      { sphere: 'Деньги', text: 'Ты дал в долг — и снова не можешь попросить вернуть. Потому что отношения важнее.' },
+      { sphere: 'Друзья', text: 'Ты всегда приезжаешь, всегда помогаешь, всегда есть. Только когда плохо тебе — почему-то не звонишь.' },
+      { sphere: 'Здоровье', text: 'На себя времени не остаётся. Всё раздал — и снова нет сил ни на что своё.' }
+    ],
+    feelings: [
+      'Нестабильная самооценка, оценка себя через отношение других',
+      'Страх стать ненужным, потерять близость и остаться одному',
+      'Низкий эмоциональный интеллект в части своих потребностей'
+    ],
+    feelingsTruth: [
+      { text: 'Ты помогаешь другим — потому что в этот момент чувствуешь себя нужным. Это не альтруизм. Это способ справиться со страхом одиночества.' },
+      { text: 'Ты не знаешь, кто ты без роли помощника. Это страшно признавать.' },
+      { text: 'Ты злишься на тех, кому помогаешь. И чувствуешь вину за эту злость. И снова помогаешь — по кругу.' },
+      { text: 'Тебе очень нужно, чтобы тебя любили. Настолько, что ты готов раствориться ради этого.' }
+    ],
+    wheelScores: [4, 2, 6, 3, 5, 3],
+    develop: {
+      release: ['Убеждение, что твоя ценность определяется тем, насколько ты нужен другим — это не так', 'Привычку помогать из страха, а не из желания — разница огромная, и ты её чувствуешь'],
+      build: ['Умение говорить о своих потребностях — прямо, без намёков и ожидания, что догадаются', 'Способность принимать помощь, а не только давать её — это тоже часть близости'],
+      nurture: ['Своё собственное место в жизни — не рядом с чьей-то жизнью, а в своей', 'Ощущение, что тебя любят за то, кто ты есть — а не за то, что ты делаешь']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'Ты снова сделал за другого — потому что неловко было отказать. Своя задача снова провалена. Ты устал. Но снова скажешь «да» завтра — потому что не умеешь иначе.', after: 'Ты отказал — и мир не рухнул. Коллега справился сам. А ты впервые сдал свою работу вовремя и почувствовал, как это — сделать что-то для себя.' },
+      { sphere: 'Отношения', before: 'Ты всё делаешь для партнёра — и копишь обиду, что он не замечает. Не замечает — потому что ты никогда не говоришь, что тебе нужно. Ты ждёшь, что догадается. Он не догадывается. Ты злишься. По кругу — годами.', after: 'Ты попросил о чём-то для себя. Прямо. И партнёр сказал: я рад, что ты наконец сказал — я хотел это сделать, просто не знал, что ты хочешь.' },
+      { sphere: 'Друзья', before: 'Ты всегда есть для других. Но когда тебе плохо — ты молчишь. Потому что нельзя быть обузой. И ты остаёшься один со своим — всегда. Уже столько лет.', after: 'Ты позвонил и сказал: мне сейчас тяжело. И оказалось, что тебя ждали именно с этим. Что твои люди хотят быть рядом — не только получать, но и давать.' },
+      { sphere: 'Здоровье', before: 'На тебя не осталось ничего. Ни времени, ни сил, ни желания. Ты так привык ставить себя последним, что уже не помнишь, что значит сделать что-то просто потому что тебе это нужно.', after: 'Ты поставил своё здоровье в приоритет. Это было странно и неловко. И никто не умер. А у тебя появились силы — и на себя, и на других.' }
+    ]
+  },
+
+  'CY': {
+    title: 'Верный союзник с хроническим внутренним конфликтом',
+    intro: 'Ты преданный и чуткий. Но внутри тебя живёт постоянная тревога: а вдруг подведут? А вдруг бросят? Это не осторожность — это страх, который управляет твоими решениями.',
+    strategies: [
+      { name: 'Подозрение', text: 'Сомнение в том, что другие действуют из лучших побуждений; поиск скрытых мотивов.' },
+      { name: 'Саботаж собственного успеха', text: 'Страх идти на риск и нежелание вести за собой и быть авторитетом.' },
+      { name: 'Нерешительность', text: 'Неспособность решить, что делать, или доверять своему мнению; сомнения после принятия решения.' },
+      { name: 'Пессимизм', text: 'Фокус на проблемах, а не на их решении; поиск того, что может пойти не так; жалобы.' },
+      { name: 'Синдром «собаки с костью»', text: 'Неустанные попытки добиться, чтобы твоя точка зрения была услышана и одобрена.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'Ты всегда настороже — продумываешь ситуации наперёд, сомневаешься в людях и решениях. Везде чувствуется возможный подвох или опасность, даже там, где её нет.' },
+      { sphere: 'Отношения', text: 'Партнёр задержался на час — ты уже придумал три сценария, что произошло. Всё плохо.' },
+      { sphere: 'Деньги', text: 'Ты не вложил туда, куда хотел — потому что «а вдруг что-то пойдёт не так». Так и лежит.' },
+      { sphere: 'Друзья', text: 'Ты держишь дистанцию с новыми людьми. Надо сначала понять, можно ли им доверять. На это уходят годы.' },
+      { sphere: 'Здоровье', text: 'Тревога живёт в теле — ты её уже не замечаешь. Просто всегда чуть напряжён.' }
+    ],
+    feelings: [
+      'Страх стать одиноким и утратить поддержку',
+      'Неуверенность в себе, страх не справиться',
+      'Страх быть брошенным физически и морально',
+      'Чрезмерный контроль, осуждение, раздражительность'
+    ],
+    feelingsTruth: [
+      { text: 'Ты контролируешь всё вокруг — потому что внутри ощущение, что мир ненадёжен. И ты единственный, кто может это удержать.' },
+      { text: 'Ты ищешь гарантий там, где их нет. И не можешь двигаться, пока их нет.' },
+      { text: 'Твоя тревога — это хроническое состояние. Ты её уже не замечаешь, просто принял как норму.' },
+      { text: 'Ты боишься оказаться брошенным так сильно, что сам отталкиваешь людей — подозрениями, контролем, жалобами.' }
+    ],
+    wheelScores: [3, 3, 4, 2, 4, 3],
+    develop: {
+      release: ['Потребность в гарантиях перед каждым шагом — их не будет. Никогда. Это не значит, что не надо идти.', 'Хроническое ожидание плохого — оно не защищает тебя, оно забирает твою жизнь прямо сейчас'],
+      build: ['Внутреннюю опору, которая не зависит от того, что делают или думают другие', 'Способность принимать решения и доверять себе — даже когда страшно'],
+      nurture: ['Доверие к людям рядом — не слепое, а осознанное. Большинство из них не собираются тебя предавать.', 'Ощущение настоящего момента — без тревоги о том, что будет потом']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'Ты снова не принял решение вовремя. Снова запросил ещё одно мнение. Снова потерял момент. А потом ещё неделю переживал, правильно ли поступил. Это уже не осторожность — это паралич.', after: 'Ты решил — и пошёл. Неидеально. Но произошло. И ты обнаружил, что умеешь справляться с последствиями своих решений. Это изменило всё.' },
+      { sphere: 'Отношения', before: 'Партнёр опаздывает — и ты уже внутри проживаешь несколько сценариев катастрофы. Он приходит — а ты уже на взводе. Он не понимает, что случилось. Ты не можешь объяснить. И снова отдаляетесь.', after: 'Ты поймал тревогу в момент — и не дал ей управлять. Партнёр пришёл, и вы просто поужинали. Без сцены. Без разбора. Просто хороший вечер.' },
+      { sphere: 'Деньги', before: 'Ты уже второй год думаешь об этом вложении. Анализируешь риски. Ждёшь лучшего момента. Момент не приходит — потому что ты его не выбираешь. Деньги лежат и обесцениваются.', after: 'Ты принял решение. Было страшно. Ты сделал. И оказалось, что ты умеешь справляться с неопределённостью — ты просто раньше не давал себе это проверить.' },
+      { sphere: 'Здоровье', before: 'Тело всегда немного напряжено. Ты уже не помнишь, каково это — быть по-настоящему расслабленным. Это стало нормой. Но это не норма.', after: 'Впервые за долгое время ты почувствовал настоящее спокойствие. Не потому что всё решилось. А потому что внутри что-то изменилось.' }
+    ]
+  },
+
+  'CZ': {
+    title: 'Перфекционист с непоколебимой уверенностью в своей правоте',
+    intro: 'Ты ответственный и принципиальный. Ты делаешь всё правильно — или стараешься. Но именно эта убеждённость в собственной правоте блокирует тебя сильнее всего остального.',
+    strategies: [
+      { name: 'Нежелание меняться', text: 'Убеждён, что прав, — значит, меняться должны другие. Не принимаешь, когда говорят, что нужно изменить своё поведение.' },
+      { name: 'Чёрно-белое мышление', text: 'Слишком много внимания тому, что верно, а что нет; нежелание видеть жизнь комплексно и идти на компромиссы.' },
+      { name: 'Неполучение удовольствия', text: 'Излишняя серьёзность; нежелание расслабиться и вести себя порой более беспечно.' },
+      { name: 'Перфекционизм', text: 'Неспособность завершить проект, пока он не будет доведён до совершенства; фокус на ошибках других.' },
+      { name: '«Я всегда прав»', text: 'Убеждённость в том, что твоё решение — единственно верное; другие альтернативы воспринимаются как оскорбление.' }
+    ],
+    lifeSnapshots: [
+      { sphere: 'Работа', text: 'Проект не сдан — потому что ещё не идеально. Дедлайн прошёл. Но ты продолжаешь доводить.' },
+      { sphere: 'Отношения', text: 'Партнёр сделал не так, как ты бы сделал. Ты поправил. Он обиделся. Ты не понимаешь почему — ведь ты объективно прав.' },
+      { sphere: 'Деньги', text: 'Ты не можешь начать — потому что сначала нужно идеально подготовиться. Подготовка длится год.' },
+      { sphere: 'Друзья', text: 'С тобой сложно — говорят друзья. Ты слишком категоричен. Ты думаешь: они просто не любят правду.' },
+      { sphere: 'Хобби', text: 'Ты не получаешь удовольствия от процесса — только от результата. А результат всегда недостаточно хорош.' }
+    ],
+    feelings: [
+      'Страх стать недостойным любви и уважения',
+      'Страх критики, страх быть неидеальным',
+      'Раздражительность и нетерпение',
+      'Негибкость в мнении'
+    ],
+    feelingsTruth: [
+      { text: 'Твой перфекционизм — это не про качество. Это про страх. Если сделаю идеально — нельзя будет критиковать. Нельзя будет отвергнуть.' },
+      { text: 'Ты очень боишься оказаться неправым. Потому что в твоём мире неправота = слабость = недостоин любви.' },
+      { text: 'Ты раздражаешься на других — потому что они не соответствуют твоим стандартам. И это раздражение уже разрушило больше, чем ты признаёшь.' },
+      { text: 'Ты давно не помнишь, каково это — просто радоваться. Без оценки, без анализа, без «могло быть лучше».' }
+    ],
+    wheelScores: [6, 5, 4, 3, 2, 5],
+    develop: {
+      release: ['Убеждение, что несовершенное — значит недостойное. Это не так. Несовершенное — это живое.', 'Потребность быть правым в каждой ситуации — она обходится тебе дороже, чем ты думаешь'],
+      build: ['Умение выпускать «достаточно хорошее» — и видеть, что мир не рухнул', 'Гибкость там, где ты привык видеть только одно верное решение — чужая правота не делает тебя неправым'],
+      nurture: ['Способность просто радоваться — без оценки, без результата, без «могло бы быть лучше»', 'Тепло в отношениях: люди рядом с тобой хотят быть принятыми, а не исправленными']
+    },
+    beforeAfter: [
+      { sphere: 'Работа', before: 'Проект должен был выйти три месяца назад. Ты всё ещё его дорабатываешь. Команда уже не понимает, когда это закончится. Ты сам не понимаешь. Но иначе нельзя — ведь ещё не идеально.', after: 'Ты выпустил. Не идеально. И получил реальную обратную связь — которая помогла сделать следующую версию лучше, чем все твои доработки в одиночестве.' },
+      { sphere: 'Отношения', before: 'Партнёр делает что-то — и ты поправляешь. Снова. Он уже не рассказывает тебе, что происходит в его жизни — потому что ты всё равно скажешь, что можно было сделать правильнее. Вы давно не близки.', after: 'Ты промолчал там, где хотел поправить. Просто промолчал и остался рядом. И вечер получился тёплым. Ты вспомнил, каково это — просто быть вместе.' },
+      { sphere: 'Друзья', before: 'Люди перестали звонить. Не потому что ты плохой человек — а потому что с тобой всегда надо быть готовым к разбору. Никто не хочет, чтобы его жизнь постоянно анализировали и улучшали.', after: 'Ты встретился с другом и просто слушал. Без советов, без «а вот надо было». Просто был рядом. Он сказал: «давно так не разговаривали». И это было правдой.' },
+      { sphere: 'Хобби', before: 'Ты снова не получил удовольствия. Результат не такой, каким должен быть. Ты снова потратил время — и снова чувствуешь, что зря. Удовольствие от процесса — это что-то из другой жизни.', after: 'Ты сделал что-то просто ради процесса. Криво. Не на оценку. И поймал себя на улыбке — впервые за долгое время. Оказывается, ты умеешь просто радоваться.' }
+    ]
+  }
+};
+
+// ── WHEEL SVG GENERATOR ──────────────────────────────────────────────
+function makeWheel(scores) {
+  const labels = ['Работа', 'Деньги', 'Отношения', 'Здоровье', 'Друзья', 'Хобби'];
+  const cx = 175, cy = 175, r = 110, n = 6;
+  const toRad = d => (d - 90) * Math.PI / 180;
+
+  let paths = '';
+  // grid rings
+  for (let ring = 1; ring <= 5; ring++) {
+    const rr = r * ring / 5;
+    const pts = labels.map((_, i) => {
+      const a = toRad(360 * i / n);
+      return `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`;
+    }).join(' ');
+    paths += `<polygon points="${pts}" fill="none" stroke="rgba(201,169,110,0.1)" stroke-width="1"/>`;
+  }
+  // spokes
+  labels.forEach((_, i) => {
+    const a = toRad(360 * i / n);
+    paths += `<line x1="${cx}" y1="${cy}" x2="${cx + r * Math.cos(a)}" y2="${cy + r * Math.sin(a)}" stroke="rgba(201,169,110,0.15)" stroke-width="1"/>`;
+  });
+  // data polygon
+  const dataPoints = scores.map((s, i) => {
+    const a = toRad(360 * i / n);
+    const rr = r * s / 10;
+    return `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`;
+  }).join(' ');
+  paths += `<polygon points="${dataPoints}" fill="rgba(192,57,43,0.2)" stroke="#C0392B" stroke-width="2"/>`;
+  // dots
+  scores.forEach((s, i) => {
+    const a = toRad(360 * i / n);
+    const rr = r * s / 10;
+    paths += `<circle cx="${cx + rr * Math.cos(a)}" cy="${cy + rr * Math.sin(a)}" r="4" fill="#C0392B"/>`;
+  });
+  // labels — bigger offset, full text
+  labels.forEach((lab, i) => {
+    const a = toRad(360 * i / n);
+    const lr = r + 32;
+    const lx = cx + lr * Math.cos(a);
+    const ly = cy + lr * Math.sin(a);
+    const anchor = lx < cx - 8 ? 'end' : lx > cx + 8 ? 'start' : 'middle';
+    // vertical offset: top labels go up, bottom labels go down
+    const dy = ly < cy - 10 ? -4 : ly > cy + 10 ? 12 : 4;
+    paths += `<text x="${lx}" y="${ly + dy}" text-anchor="${anchor}" font-family="Unbounded,sans-serif" font-size="7.5" fill="rgba(201,169,110,0.85)" letter-spacing="0.5">${lab.toUpperCase()}</text>`;
+  });
+  // score labels
+  scores.forEach((s, i) => {
+    const a = toRad(360 * i / n);
+    const rr = r * s / 10;
+    const sx = cx + rr * Math.cos(a);
+    const sy = cy + rr * Math.sin(a);
+    paths += `<text x="${sx}" y="${sy - 8}" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="9" fill="#C0392B" font-weight="400">${s}</text>`;
+  });
+
+  return `<svg viewBox="0 0 350 350" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`;
+}
+
+// ── RENDER ──────────────────────────────────────────────────────────
+function showResult() {
+  if (!q1 || !q2) return;
+  const key = q1 + q2;
+  const data = RESULTS[key];
+  if (!data) return;
+
+  const html = `
+    <div class="result-header">
+      <p class="result-eyebrow">Твой психологический профиль</p>
+      <h2 class="result-title"><em>${data.title}</em></h2>
+      <p class="result-intro">${data.intro}</p>
+    </div>
+
+    <div class="result-block">
+      <p class="block-label">Что тебя тормозит</p>
+      ${data.strategies.map(s => `
+        <div class="strat-item">
+          <span class="strat-icon">❌</span>
+          <p class="strat-text"><strong>${s.name}:</strong> ${s.text}</p>
+        </div>
+      `).join('')}
+
+      <div style="margin-top:28px;">
+        <p class="life-block-title">Как это выглядит в твоей жизни</p>
+        ${data.lifeSnapshots.map(l => `
+          <div class="life-item">
+            <span class="life-sphere">${l.sphere}</span>
+            <p class="life-text">${l.text}</p>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="wheel-wrap" style="margin-top:32px;">
+        <p class="life-block-title" style="text-align:center;margin-bottom:16px;">Из этого вырастают проблемы во всех сферах</p>
+        ${makeWheel(data.wheelScores)}
+        <p style="text-align:center;font-size:12px;color:var(--text2);font-style:italic;margin-top:8px;">Оценка по 10 — твоя реальная картина прямо сейчас</p>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <p class="block-label">Что тебя на самом деле беспокоит</p>
+      ${data.feelingsTruth.map(t => `
+        <div class="truth-item">
+          <div class="truth-dot"></div>
+          <p class="truth-text">${t.text}</p>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="result-block">
+      <p class="block-label">Корень проблемы</p>
+      <ul class="feelings-list">
+        ${data.feelings.map(f => `<li>${f}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="result-block develop-block">
+      <p class="block-label">Точка роста</p>
+      <div style="margin-bottom:24px;">
+        <p style="font-family:'Unbounded',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.18em;color:rgba(192,57,43,0.9);text-transform:uppercase;margin-bottom:14px;border-bottom:1px solid rgba(192,57,43,0.2);padding-bottom:8px;">✕ &nbsp;Отпустить</p>
+        ${data.develop.release.map(t => `<div class="strat-item"><p class="strat-text">${t}</p></div>`).join('')}
+      </div>
+      <div style="margin-bottom:24px;">
+        <p style="font-family:'Unbounded',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.18em;color:var(--gold);text-transform:uppercase;margin-bottom:14px;border-bottom:1px solid rgba(201,169,110,0.2);padding-bottom:8px;">→ &nbsp;Построить</p>
+        ${data.develop.build.map(t => `<div class="strat-item"><p class="strat-text">${t}</p></div>`).join('')}
+      </div>
+      <div>
+        <p style="font-family:'Unbounded',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.18em;color:var(--text2);text-transform:uppercase;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px;">✦ &nbsp;Взрастить</p>
+        ${data.develop.nurture.map(t => `<div class="strat-item"><p class="strat-text">${t}</p></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="result-cta">
+      <p class="cta-label">Следующий шаг</p>
+      <h3 class="cta-title">Теперь ты знаешь, что тебя<br><em>тормозит изнутри</em></h3>
+      <p class="cta-desc">Как сняться с ручника — я расскажу тебе прямо сейчас. Возвращайся в бот: там я уже подготовил для тебя кое-что важное и дарю ещё один подарок.</p>
+      <span class="restart-link" onclick="restart()">← Пройти тест заново</span>
+    </div>
+  `;
+
+  document.getElementById('result-content').innerHTML = html;
+  goTo(3);
+}
+
+function toggleTruth() {
+  const btn = document.getElementById('truth-toggle');
+  const content = document.getElementById('truth-content');
+  btn.classList.toggle('open');
+  content.classList.toggle('visible');
+}
+
+// ── STATE & NAV ──────────────────────────────────────────────────────────
+let q1 = null, q2 = null;
+
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + n).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  q1 = null; q2 = null;
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.getElementById('btn-q1').classList.remove('enabled');
+  document.getElementById('btn-q2').classList.remove('enabled');
+  goTo(0);
+}
+
+document.querySelectorAll('input[name="q1"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    q1 = radio.value;
+    document.getElementById('btn-q1').classList.add('enabled');
+  });
+});
+
+document.querySelectorAll('input[name="q2"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    q2 = radio.value;
+    document.getElementById('btn-q2').classList.add('enabled');
+  });
+});
+</script>
+</body>
+</html>
